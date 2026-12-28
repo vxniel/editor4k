@@ -1,5 +1,6 @@
 // Dibujo y exportación. La vista previa y el video final usan la misma función de dibujo.
-import { Input, ALL_FORMATS, BlobSource, VideoSampleSink, AudioBufferSink, CanvasSink, Output, Mp4OutputFormat, BufferTarget, CanvasSource, AudioBufferSource, canEncodeVideo, canEncodeAudio } from 'mediabunny';
+// La librería de video pesa 750 KB: se carga aparte para que la app abra al instante.
+let lib; export const cargarLib = () => lib ??= import('mediabunny').catch(e => { lib = null; throw new Error('No pude cargar el motor de video. Revisa tu internet e intenta de nuevo.'); });
 
 export const FORMATOS = { '9:16': [9, 16, 'Reels y TikTok'], '1:1': [1, 1, 'Cuadrado'], '4:5': [4, 5, 'Publicación'], '16:9': [16, 9, 'YouTube'] };
 export const FILTROS = { normal: ['Original', 'none'], vivo: ['Vivo', 'saturate(1.4) contrast(1.08)'], calido: ['Cálido', 'sepia(.28) saturate(1.3)'], frio: ['Frío', 'hue-rotate(-12deg) saturate(.9) brightness(1.05)'], cine: ['Cine', 'contrast(1.18) saturate(.82) brightness(.94)'], bn: ['Blanco y negro', 'grayscale(1) contrast(1.08)'] };
@@ -57,12 +58,13 @@ export async function analizar(blob, nombre) {
     const k = Math.min(1, 160 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
     const r = { tipo: 'foto', w: b.width, h: b.height, dur: 60, audio: false, minis: [c.toDataURL('image/jpeg', .7)] }; b.close(); return r;
   }
+  if (!('VideoDecoder' in window)) throw new Error('Este navegador no permite editar video. Abre la página en Chrome actualizado.');
+  const { Input, ALL_FORMATS, BlobSource, CanvasSink } = await cargarLib();
   const inp = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS });
   try {
     let v, a; try { v = await inp.getPrimaryVideoTrack(); a = await inp.getPrimaryAudioTrack(); } catch { throw new Error(`"${nombre}" no es un video, foto o audio que pueda leer.`); }
     const audio = a ? await a.canDecode().catch(() => false) : false;
     if (!v) { if (!audio) throw new Error(`"${nombre}" no tiene video ni sonido que pueda leer.`); return { tipo: 'audio', dur: await a.computeDuration(), audio: true, w: 0, h: 0, minis: [] }; }
-    if (!('VideoDecoder' in window)) throw new Error('Este navegador no permite editar video. Abre la página en Chrome actualizado.');
     if (!await v.canDecode()) throw new Error(`Tu celular no puede leer el formato de "${nombre}" (${v.codec || 'desconocido'}). Graba en H.264 o "más compatible" en los ajustes de la cámara.`);
     const dur = await v.computeDuration(), n = Math.min(12, Math.max(2, Math.ceil(dur / 2))), minis = [];
     const s = new CanvasSink(v, { height: 96, poolSize: 1 });
@@ -72,13 +74,13 @@ export async function analizar(blob, nombre) {
 }
 
 const HZ = 48000;
+const abrirSon = async blob => { const { Input, ALL_FORMATS, BlobSource, AudioBufferSink } = await cargarLib(), inp = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS }), a = await inp.getPrimaryAudioTrack(); if (!a || !await a.canDecode()) { inp.dispose?.(); return null; } return { sr: a.sampleRate, buffers: (i, f) => new AudioBufferSink(a).buffers(i, f), cerrar: () => inp.dispose?.() }; };
 /** Sonido de un tramo como canales Float32 a 48 kHz. */
 async function pcm(blob, ini, fin, parar) {
-  const inp = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS });
+  const son = await abrirSon(blob); if (!son) return null;
   try {
-    const a = await inp.getPrimaryAudioTrack(); if (!a || !await a.canDecode()) return null;
-    const sr = a.sampleRate, n = Math.ceil((fin - ini) * sr), ch = [new Float32Array(n), new Float32Array(n)];
-    for await (const { buffer: b, timestamp } of new AudioBufferSink(a).buffers(ini, fin)) {
+    const sr = son.sr, n = Math.ceil((fin - ini) * sr), ch = [new Float32Array(n), new Float32Array(n)];
+    for await (const { buffer: b, timestamp } of son.buffers(ini, fin)) {
       parar(); let d = Math.round((timestamp - ini) * sr), s = 0; if (d < 0) { s = -d; d = 0; }
       const largo = Math.min(b.length - s, n - d); if (largo <= 0) continue;
       for (const k of [0, 1]) ch[k].set(b.getChannelData(Math.min(k, b.numberOfChannels - 1)).subarray(s, s + largo), d);
@@ -86,7 +88,7 @@ async function pcm(blob, ini, fin, parar) {
     if (sr === HZ) return ch;
     const oc = new OfflineAudioContext(2, Math.max(1, Math.ceil(n * HZ / sr)), HZ), buf = oc.createBuffer(2, n, sr); ch.forEach((x, k) => buf.copyToChannel(x, k));
     const q = oc.createBufferSource(); q.buffer = buf; q.connect(oc.destination); q.start(); const r = await oc.startRendering(); return [r.getChannelData(0), r.getChannelData(1)];
-  } finally { inp.dispose?.(); }
+  } finally { son.cerrar(); }
 }
 /** Cambia la velocidad sin cambiar el tono (WSOLA). */
 export function estirar(ch, vel) {
@@ -105,6 +107,11 @@ async function mezclar(P, medios, dur, parar, avisar) {
   for (const c of P.clips) {
     const m = medios.get(c.media), d = durClip(c);
     if (c.tipo === 'video' && c.vol > 0 && m.audio) {
+      const F0 = 240, o0 = Math.round(t * HZ), nn = Math.min(Math.round(d * HZ), n - o0);
+      // Caso normal (48 kHz, sin cambio de velocidad): se suma directo, sin copiar el clip entero en memoria.
+      const son = c.vel === 1 ? await abrirSon(m.blob) : null;
+      if (son?.sr === HZ) { hay = true; try { for await (const { buffer: b, timestamp } of son.buffers(c.ini, c.fin)) { parar(); const a = b.getChannelData(0), z = b.getChannelData(Math.min(1, b.numberOfChannels - 1)), q = Math.round((timestamp - c.ini) * HZ); for (let i = Math.max(0, -q); i < b.length && q + i < nn; i++) { const g = c.vol * Math.min(1, (q + i) / F0, (nn - q - i) / F0); L[o0 + q + i] += a[i] * g; R[o0 + q + i] += z[i] * g; } } } finally { son.cerrar(); } t += d; avisar(); continue; }
+      son?.cerrar();
       const x = await pcm(m.blob, c.ini, c.fin, parar); if (x) { hay = true; const e = estirar(x, c.vel), o = Math.round(t * HZ), F = 240, largo = Math.min(e[0].length, n - o, Math.round(d * HZ));
         for (let i = 0; i < largo; i++) { const g = c.vol * Math.min(1, i / F, (largo - i) / F); L[o + i] += e[0][i] * g; R[o + i] += e[1][i] * g; } }
     }
@@ -123,13 +130,16 @@ export class Cancelado extends Error {}
 export async function exportar(P, medios, { lado = 1080, fps = 30, progreso = () => {}, senal = {} }) {
   const parar = () => { if (senal.cancelar) throw new Cancelado(); };
   const dur = total(P), [W, H] = tamano(P.formato, lado), bitrate = Math.round(({ 720: 5e6, 1080: 10e6, 2160: 34e6 })[lado] || 10e6);
+  const { Input, ALL_FORMATS, BlobSource, VideoSampleSink, Output, Mp4OutputFormat, BufferTarget, StreamTarget, CanvasSource, AudioBufferSource, canEncodeVideo, canEncodeAudio } = await cargarLib();
   if (!('VideoEncoder' in window) || !await canEncodeVideo('avc', { width: W, height: H, bitrate })) throw new Error(lado > 720 ? `Tu celular no puede crear video en esa calidad. Prueba con ${lado > 1080 ? 'Full HD' : 'HD'}.` : 'Este navegador no puede crear videos. Usa Chrome actualizado.');
   await document.fonts.load(`800 40px ${FUENTE}`);
   progreso(0, 'Preparando el sonido');
   const son = await mezclar(P, medios, dur, parar, () => {});
   if (son && !await canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: HZ, bitrate: 160000 })) { const { registerAacEncoder } = await import('../vendor/aac-encoder.min.js'); registerAacEncoder(); }
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d', { alpha: false });
-  const out = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() });
+  // Los videos grandes se escriben al almacenamiento para no llenar la memoria del celular.
+  let disco = null; if (dur * bitrate / 8 > 90e6) try { const dir = await navigator.storage.getDirectory(), h = await dir.getFileHandle('salida.mp4', { create: true }); disco = { h, w: await h.createWritable() }; } catch { disco = null; }
+  const out = disco ? new Output({ format: new Mp4OutputFormat({ fastStart: false }), target: new StreamTarget(disco.w, { chunked: true }) }) : new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() });
   const vs = new CanvasSource(cv, { codec: 'avc', bitrate, keyFrameInterval: 2 }); out.addVideoTrack(vs, { frameRate: fps });
   let as; if (son) { as = new AudioBufferSource({ codec: 'aac', bitrate: 160000 }); out.addAudioTrack(as); }
   const cuadros = Math.max(1, Math.round(dur * fps)), abiertos = []; let sIdx = 0;
@@ -140,7 +150,7 @@ export async function exportar(P, medios, { lado = 1080, fps = 30, progreso = ()
       const c = P.clips[i], m = medios.get(c.media), hasta = i === P.clips.length - 1 ? cuadros : Math.min(cuadros, Math.ceil((ini[i] + durClip(c)) * fps - 1e-6)), lista = [];
       for (let k = f; k < hasta; k++) lista.push(k); if (!lista.length) continue;
       const pasoF = async (k, fuente) => { parar(); await sonidoHasta(k / fps); dibujar(ctx, W, H, P, k / fps, fuente); await vs.add(k / fps, 1 / fps); progreso((k + 1) / cuadros, 'Creando el video'); };
-      if (c.tipo === 'foto') { const b = await createImageBitmap(m.blob); try { for (const k of lista) await pasoF(k, { w: b.width, h: b.height, pintar: (g, ...a) => g.drawImage(b, ...a) }); } finally { b.close(); } }
+      if (c.tipo === 'foto') { let b = await createImageBitmap(m.blob); const q = Math.max(W / b.width, H / b.height); if (q < .8) { const z = b; b = await createImageBitmap(z, { resizeWidth: Math.round(z.width * q), resizeHeight: Math.round(z.height * q), resizeQuality: 'high' }); z.close(); } try { for (const k of lista) await pasoF(k, { w: b.width, h: b.height, pintar: (g, ...a) => g.drawImage(b, ...a) }); } finally { b.close(); } }
       else {
         const inp = new Input({ source: new BlobSource(m.blob), formats: ALL_FORMATS }); abiertos.push(inp); const v = await inp.getPrimaryVideoTrack(), t0 = await v.getFirstTimestamp();
         const sink = new VideoSampleSink(v), ts = lista.map(k => Math.max(t0, Math.min(c.fin - 1e-3, c.ini + (k / fps - ini[i]) * c.vel))); let j = 0, ult = null;
@@ -149,6 +159,7 @@ export async function exportar(P, medios, { lado = 1080, fps = 30, progreso = ()
       f = hasta;
     }
     await sonidoHasta(Infinity); progreso(1, 'Guardando'); await out.finalize();
+    if (disco) return new Blob([await disco.h.getFile()], { type: 'video/mp4' });
     return new Blob([out.target.buffer], { type: 'video/mp4' });
   } catch (e) { try { await out.cancel(); } catch {} throw e; } finally { abiertos.forEach(x => x.dispose?.()); }
 }
