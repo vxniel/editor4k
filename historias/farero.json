@@ -1,0 +1,49 @@
+{
+  "id": "farero",
+  "titulo": "El farero",
+  "final": "Sígueme para más historias del mar",
+  "musica": "nostalgia",
+  "subtitulos": true,
+  "escenas": [
+    {
+      "voz": "Durante treinta años, Elías guio barcos que no existían.",
+      "cielo": "tormenta",
+      "fondo": "mar",
+      "motivo": "faro",
+      "clima": "lluvia",
+      "camara": "acercar"
+    },
+    {
+      "voz": "Cada noche anotaba sus nombres en un libro.",
+      "cielo": "interior",
+      "fondo": "sala",
+      "motivo": "persona",
+      "clima": "polvo",
+      "camara": "derecha"
+    },
+    {
+      "voz": "Hasta que un inspector le dijo: todos esos barcos se hundieron.",
+      "cielo": "dia",
+      "fondo": "mar",
+      "motivo": "faro",
+      "clima": "nada",
+      "camara": "alejar"
+    },
+    {
+      "voz": "Esa noche entendió. No los guiaba a puerto.",
+      "cielo": "noche",
+      "fondo": "mar",
+      "motivo": "barcos",
+      "clima": "niebla",
+      "camara": "subir"
+    },
+    {
+      "voz": "Los guiaba a casa.",
+      "cielo": "noche",
+      "fondo": "mar",
+      "motivo": "barcos",
+      "clima": "polvo",
+      "camara": "bajar"
+    }
+  ]
+}

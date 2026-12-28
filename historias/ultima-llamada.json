@@ -1,0 +1,49 @@
+{
+  "id": "ultima-llamada",
+  "titulo": "La última llamada",
+  "final": "¿Qué le dirías tú? Parte 2",
+  "musica": "misterio",
+  "subtitulos": true,
+  "escenas": [
+    {
+      "voz": "Cada noche, Tomás llamaba a su abuelo. Que había muerto.",
+      "cielo": "interior",
+      "fondo": "sala",
+      "motivo": "telefono",
+      "clima": "polvo",
+      "camara": "acercar"
+    },
+    {
+      "voz": "Le contaba su día, aunque nadie respondiera al otro lado.",
+      "cielo": "interior",
+      "fondo": "sala",
+      "motivo": "retrato",
+      "clima": "polvo",
+      "camara": "alejar"
+    },
+    {
+      "voz": "Pasó un mes. Siempre el mismo silencio.",
+      "cielo": "interior",
+      "fondo": "sala",
+      "motivo": "nino",
+      "clima": "nada",
+      "camara": "derecha"
+    },
+    {
+      "voz": "Hasta que una noche, alguien contestó.",
+      "cielo": "noche",
+      "fondo": "sala",
+      "motivo": "telefono",
+      "clima": "nada",
+      "camara": "acercar"
+    },
+    {
+      "voz": "El teléfono llevaba años desconectado.",
+      "cielo": "noche",
+      "fondo": "sala",
+      "motivo": "nino",
+      "clima": "niebla",
+      "camara": "alejar"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "casa-de-ayer",
+  "titulo": "La casa que no estaba ayer",
+  "final": "¿Te quedas o corres? Parte 2",
+  "musica": "misterio",
+  "subtitulos": true,
+  "escenas": [
+    {
+      "voz": "Ayer, en esa colina no había ninguna casa.",
+      "cielo": "noche",
+      "fondo": "colina",
+      "motivo": "casa",
+      "clima": "niebla",
+      "camara": "acercar"
+    },
+    {
+      "voz": "Daniela subió a mirar. La puerta estaba abierta.",
+      "cielo": "noche",
+      "fondo": "colina",
+      "motivo": "persona",
+      "clima": "niebla",
+      "camara": "subir"
+    },
+    {
+      "voz": "Adentro, el té aún estaba caliente.",
+      "cielo": "interior",
+      "fondo": "sala",
+      "motivo": "ninguno",
+      "clima": "polvo",
+      "camara": "derecha"
+    },
+    {
+      "voz": "Y en la pared, una foto de ella. Con ochenta años.",
+      "cielo": "interior",
+      "fondo": "sala",
+      "motivo": "retrato",
+      "clima": "nada",
+      "camara": "acercar"
+    },
+    {
+      "voz": "Entonces, una voz le dijo: por fin llegaste.",
+      "cielo": "noche",
+      "fondo": "sala",
+      "motivo": "persona",
+      "clima": "niebla",
+      "camara": "alejar"
+    }
+  ]
+}

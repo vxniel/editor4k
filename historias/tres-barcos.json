@@ -1,0 +1,49 @@
+{
+  "id": "tres-barcos",
+  "titulo": "La mujer de los tres barcos",
+  "final": "¿Suerte o mala suerte?",
+  "musica": "tension",
+  "subtitulos": true,
+  "escenas": [
+    {
+      "voz": "Esta mujer vivió tres desastres en barcos gemelos. Y sobrevivió.",
+      "cielo": "dia",
+      "fondo": "mar",
+      "motivo": "transatlantico",
+      "clima": "nada",
+      "camara": "derecha"
+    },
+    {
+      "voz": "En 1911, el Olympic chocó con un buque de guerra.",
+      "cielo": "tormenta",
+      "fondo": "mar",
+      "motivo": "transatlantico",
+      "clima": "niebla",
+      "camara": "acercar"
+    },
+    {
+      "voz": "En 1912, escapó del Titanic en un bote, con un bebé en brazos.",
+      "cielo": "noche",
+      "fondo": "mar",
+      "motivo": "bote",
+      "clima": "niebla",
+      "camara": "alejar"
+    },
+    {
+      "voz": "En 1916, saltó al mar desde el Britannic mientras se hundía.",
+      "cielo": "atardecer",
+      "fondo": "mar",
+      "motivo": "transatlantico",
+      "clima": "ceniza",
+      "camara": "bajar"
+    },
+    {
+      "voz": "¿Y qué hizo después? Volvió a trabajar en barcos.",
+      "cielo": "dia",
+      "fondo": "mar",
+      "motivo": "persona",
+      "clima": "nada",
+      "camara": "acercar"
+    }
+  ]
+}

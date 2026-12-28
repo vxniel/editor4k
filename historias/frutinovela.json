@@ -1,0 +1,49 @@
+{
+  "id": "frutinovela",
+  "titulo": "Frutinovela: Amor en el completo",
+  "final": "¿Team Palta o Team Tomate? Capítulo 2",
+  "musica": "tension",
+  "subtitulos": true,
+  "escenas": [
+    {
+      "voz": "Palta descubrió la traición diez minutos antes del completo.",
+      "cielo": "interior",
+      "fondo": "sala",
+      "motivo": "palta",
+      "clima": "nada",
+      "camara": "acercar"
+    },
+    {
+      "voz": "Ella y Tomate habían jurado estar juntos en el mismo pan.",
+      "cielo": "atardecer",
+      "fondo": "colina",
+      "motivo": "tomate",
+      "clima": "petalos",
+      "camara": "derecha"
+    },
+    {
+      "voz": "Pero él se escondía en el refrigerador. Con Cebolla.",
+      "cielo": "tormenta",
+      "fondo": "sala",
+      "motivo": "cebolla",
+      "clima": "nieve",
+      "camara": "acercar"
+    },
+    {
+      "voz": "¡Mi amor, lloro por culpa de ella!, dijo él. Todos lloraban.",
+      "cielo": "interior",
+      "fondo": "sala",
+      "motivo": "tomate",
+      "clima": "lluvia",
+      "camara": "alejar"
+    },
+    {
+      "voz": "Lo que Tomate no sabía es que ella ya tenía a Mayo.",
+      "cielo": "atardecer",
+      "fondo": "sala",
+      "motivo": "palta",
+      "clima": "polvo",
+      "camara": "acercar"
+    }
+  ]
+}

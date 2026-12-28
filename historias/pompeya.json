@@ -1,0 +1,49 @@
+{
+  "id": "pompeya",
+  "titulo": "Un día en Pompeya",
+  "final": "¿A qué época viajo ahora?",
+  "musica": "tension",
+  "subtitulos": true,
+  "escenas": [
+    {
+      "voz": "Año 79. Mañana, esta ciudad va a desaparecer.",
+      "cielo": "atardecer",
+      "fondo": "colina",
+      "motivo": "volcan",
+      "clima": "polvo",
+      "camara": "acercar"
+    },
+    {
+      "voz": "Bruno viene del futuro. Y quiere salvar a una familia.",
+      "cielo": "dia",
+      "fondo": "ciudad",
+      "motivo": "templo",
+      "clima": "polvo",
+      "camara": "derecha"
+    },
+    {
+      "voz": "Les advirtió a todos. Nadie le creyó. Solo la niña.",
+      "cielo": "atardecer",
+      "fondo": "ciudad",
+      "motivo": "nino",
+      "clima": "polvo",
+      "camara": "acercar"
+    },
+    {
+      "voz": "Cuando el cielo se apagó, solo quedaba un barco.",
+      "cielo": "ceniza",
+      "fondo": "mar",
+      "motivo": "volcan",
+      "clima": "ceniza",
+      "camara": "alejar"
+    },
+    {
+      "voz": "De vuelta en casa, un mosaico romano tenía su cara.",
+      "cielo": "interior",
+      "fondo": "sala",
+      "motivo": "mosaico",
+      "clima": "nada",
+      "camara": "acercar"
+    }
+  ]
+}
