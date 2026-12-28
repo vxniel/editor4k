@@ -1,10 +1,18 @@
 # editor4k
 
-Editor de historias en video vertical para Reels, TikTok y Shorts. Eliges una historia, cambias el texto y las escenas, y sale un MP4 con locutor, música y subtítulos, en Full HD o 4K.
+Editor de video que funciona en el navegador, en el celular o el PC: `https://vxniel.github.io/editor4k/`
 
-## Crear un video desde el celular
+- Agrega videos y fotos, corta, recorta, une y reordena.
+- Agrega texto y música, cambia velocidad, volumen, filtro, encuadre y formato.
+- Exporta un MP4 en HD, Full HD o 4K.
 
-1. Abre el editor: `https://vxniel.github.io/editor4k/`.
+Todo se procesa en tu dispositivo: los archivos no se suben a ninguna parte y no hace falta cuenta ni clave. Necesita Chrome, Edge o Samsung Internet actualizados.
+
+El proyecto incluye además un creador de historias con locutor en `historias.html`.
+
+## Crear una historia con locutor
+
+1. Abre `https://vxniel.github.io/editor4k/historias.html`.
 2. Elige una historia y edítala. Los cambios quedan guardados en tu navegador.
 3. Toca **Crear video**, elige la calidad y confirma.
 4. Cuando termine, toca **Descargar**. Debes tener tu sesión de GitHub iniciada en ese navegador. El video queda disponible 30 días.
@@ -39,7 +47,9 @@ Reemplaza el dibujo de esa escena y mantiene voz, música y subtítulos. El soni
 
 | Carpeta | Qué contiene |
 | --- | --- |
-| `index.html` | El editor |
+| `index.html`, `editor/` | El editor de video |
+| `historias.html` | El creador de historias |
+| `plantillas/` | Las 10 historias ya hechas, para abrirlas en el editor |
 | `historias/` | Un JSON por historia |
 | `compartido/` | Dibujos y armado de escenas, común al editor y al motor |
 | `motor/` | Voz, música y creación del video |
@@ -50,6 +60,7 @@ Si el locutor pronuncia mal una palabra, agrégala a `PRONUNCIA` en `motor/voz.p
 ## Créditos
 
 - [HyperFrames](https://github.com/heygen-com/hyperframes), de HeyGen, licencia Apache 2.0. Se usa como dependencia, sin modificar. Este proyecto no está afiliado a HeyGen.
+- [Mediabunny](https://mediabunny.dev) y su codificador AAC, licencia MPL 2.0. Lee y crea los videos en el navegador.
 - [GSAP](https://gsap.com/standard-license), licencia estándar de GSAP.
 - [Piper](https://github.com/OHF-Voice/piper1-gpl) con la voz `es_ES-davefx-medium`.
 - Tipografía Bricolage Grotesque, licencia SIL OFL (`vendor/bricolage-LICENSE.txt`).
