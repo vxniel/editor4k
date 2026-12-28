@@ -6,10 +6,12 @@ Editor de historias en video vertical para Reels, TikTok y Shorts. Eliges una hi
 
 1. Abre el editor: `https://vxniel.github.io/editor4k/`.
 2. Elige una historia y edítala. Los cambios quedan guardados en tu navegador.
-3. Toca **Crear video** y sigue los pasos. GitHub crea el video solo.
-4. En **Actions**, abre la ejecución y descarga el MP4 en **Artifacts**. Queda disponible 30 días.
+3. Toca **Crear video**, elige la calidad y confirma.
+4. Cuando termine, toca **Descargar**. Debes tener tu sesión de GitHub iniciada en ese navegador. El video queda disponible 30 días.
 
-Para crear una historia en 4K: **Actions > Crear video > Run workflow**, y elige `4K`.
+La primera vez, la app te pide una clave de GitHub y te guía para crearla. Solo necesita el permiso **Actions: Read and write** en este repositorio. Se guarda en tu navegador y vence a los 90 días. Para anularla, bórrala en **GitHub > Settings > Developer settings > Fine-grained tokens**.
+
+Sin clave también puedes crear videos en **Actions > Crear video > Run workflow**.
 
 ## Crear un video en el PC
 
