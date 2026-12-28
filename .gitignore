@@ -1,0 +1,5 @@
+node_modules/
+proyectos/
+videos/
+.cache/
+__pycache__/

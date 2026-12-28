@@ -1,0 +1,14 @@
+{
+  "name": "editor4k",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Editor de historias en video vertical, con HyperFrames como motor",
+  "scripts": {
+    "editor": "npx --yes serve@14 -l 4000 .",
+    "video": "node motor/crear.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22.19" },
+  "dependencies": { "hyperframes": "0.10.80" }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "perro-del-anden",
+  "titulo": "El perro del andén",
+  "final": "Etiqueta a quien ama a su perro",
+  "musica": "nostalgia",
+  "subtitulos": true,
+  "escenas": [
+    {
+      "voz": "Este perro esperó a su dueño durante más de nueve años.",
+      "cielo": "atardecer",
+      "fondo": "ciudad",
+      "motivo": "perro",
+      "clima": "polvo",
+      "camara": "acercar"
+    },
+    {
+      "voz": "Cada tarde, Hachikō iba a buscarlo a la estación.",
+      "cielo": "atardecer",
+      "fondo": "ciudad",
+      "motivo": "estacion",
+      "clima": "polvo",
+      "camara": "derecha"
+    },
+    {
+      "voz": "Un día de 1925, el profesor murió. Y no volvió.",
+      "cielo": "noche",
+      "fondo": "ciudad",
+      "motivo": "farol",
+      "clima": "niebla",
+      "camara": "alejar"
+    },
+    {
+      "voz": "Pero él siguió yendo. Con lluvia, con nieve, año tras año.",
+      "cielo": "tormenta",
+      "fondo": "ciudad",
+      "motivo": "perro",
+      "clima": "nieve",
+      "camara": "acercar"
+    },
+    {
+      "voz": "Hasta 1935. Hoy, su estatua todavía espera en Shibuya.",
+      "cielo": "atardecer",
+      "fondo": "ciudad",
+      "motivo": "perro",
+      "clima": "petalos",
+      "camara": "alejar"
+    }
+  ]
+}

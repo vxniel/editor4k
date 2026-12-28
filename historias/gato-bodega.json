@@ -1,0 +1,49 @@
+{
+  "id": "gato-bodega",
+  "titulo": "El gato jefe de bodega",
+  "final": "Etiqueta a tu jefe",
+  "musica": "alegre",
+  "subtitulos": true,
+  "escenas": [
+    {
+      "voz": "Contrataron a un gato por error. Nadie se atrevió a decirlo.",
+      "cielo": "interior",
+      "fondo": "bodega",
+      "motivo": "gato",
+      "clima": "polvo",
+      "camara": "acercar"
+    },
+    {
+      "voz": "En la entrevista no habló. Pensaron que era muy profesional.",
+      "cielo": "dia",
+      "fondo": "sala",
+      "motivo": "gato",
+      "clima": "nada",
+      "camara": "derecha"
+    },
+    {
+      "voz": "Si una caja estaba mal ubicada, la botaba. Mirándote a los ojos.",
+      "cielo": "interior",
+      "fondo": "bodega",
+      "motivo": "caja",
+      "clima": "polvo",
+      "camara": "alejar"
+    },
+    {
+      "voz": "En un mes, cero errores de picking. Récord histórico.",
+      "cielo": "atardecer",
+      "fondo": "bodega",
+      "motivo": "gato",
+      "clima": "petalos",
+      "camara": "subir"
+    },
+    {
+      "voz": "Hoy es gerente. Trabaja dos horas y duerme veintidós.",
+      "cielo": "noche",
+      "fondo": "bodega",
+      "motivo": "gato",
+      "clima": "nada",
+      "camara": "acercar"
+    }
+  ]
+}

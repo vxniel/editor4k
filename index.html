@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>editor4k</title>
+<meta name="description" content="Editor de historias en video vertical">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc93c'/%3E%3Cpath d='M12 8v16l12-8z' fill='%231d1703'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#14181b">
+<style>
+@font-face{font-family:Bricolage;src:url(vendor/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--mesa:#14181b;--panel:#1d2327;--alza:#293136;--linea:#364046;--texto:#eef1ef;--suave:#a3aeb1;--cinta:#ffc93c;--tinta:#1d1703;--rec:#ff6a55;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:400 16px/1.45 Bricolage,system-ui,sans-serif;background:var(--mesa);color:var(--texto);min-height:100dvh;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--cinta);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.marca{font-weight:800;font-size:19px;letter-spacing:-.03em}.marca b{color:var(--cinta)}
+#historia{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid var(--linea);background:var(--panel);padding:0 12px;font-weight:600}
+main{display:grid;gap:18px;max-width:1080px;margin:auto}
+.monitor{position:sticky;top:0;z-index:5;background:var(--mesa);padding:4px 16px 12px;border-bottom:1px solid var(--linea)}
+.pantalla{height:min(44dvh,470px);aspect-ratio:9/16;margin:auto;border-radius:14px;overflow:hidden;background:#000;position:relative}
+.pantalla iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
+.mando{display:flex;align-items:center;gap:12px;margin-top:12px}
+#tocar{width:48px;height:48px;flex:none;border-radius:50%;background:var(--cinta);color:var(--tinta);display:grid;place-items:center}
+#tocar svg{width:22px;height:22px;fill:currentColor}
+.cinta{position:relative;flex:1;display:flex;gap:3px;height:48px}
+.cinta button{flex:1 1 0;min-width:0;border-radius:8px;overflow:hidden;position:relative;background:var(--alza)}
+.cinta button svg{position:absolute;inset:0;width:100%;height:100%}
+.cinta button span{position:absolute;left:5px;bottom:2px;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 4px #000}
+.cinta button[aria-pressed=true]{box-shadow:0 0 0 3px var(--cinta)}
+#aguja{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:var(--rec);border-radius:2px;pointer-events:none;left:0}
+#reloj{font-variant-numeric:tabular-nums;font-size:14px;color:var(--suave);white-space:nowrap}
+.editor{padding:0 16px;display:grid;gap:22px;min-width:0}
+h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.campo{display:grid;gap:8px;min-width:0}
+.campo>label,.campo>.rotulo{font-size:15px;font-weight:600}
+.nota{font-size:14px;color:var(--suave)}.nota.alto{color:var(--cinta)}
+textarea,.campo input{width:100%;border:1px solid var(--linea);border-radius:10px;background:var(--panel);padding:12px;font-size:17px;resize:vertical}
+.fila{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 8px;margin:0 -16px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.op{flex:none;width:84px;scroll-snap-align:center;text-align:center;font-size:13px;line-height:1.2;color:var(--suave);padding:0}
+.op i{display:block;height:104px;border-radius:10px;overflow:hidden;background:var(--alza);margin-bottom:6px;position:relative}
+.op svg{width:100%;height:100%;display:block}
+.op[aria-pressed=true]{color:var(--texto);font-weight:700}.op[aria-pressed=true] i{box-shadow:0 0 0 3px var(--cinta)}
+.fichas{display:flex;flex-wrap:wrap;gap:8px}
+.fichas button{min-height:44px;padding:0 14px;border-radius:10px;background:var(--panel);border:1px solid var(--linea)}
+.fichas button[aria-pressed=true]{background:var(--cinta);border-color:var(--cinta);color:var(--tinta);font-weight:700}
+.pie{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--linea);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+.pie button,dialog .ok,dialog .no{min-height:50px;padding:0 20px;border-radius:12px;font-weight:700}
+#crear,dialog .ok{background:var(--cinta);color:var(--tinta);flex:1;max-width:420px}
+#deshacer,dialog .no{background:var(--alza)}#deshacer:disabled{opacity:.45;cursor:default}
+hr{border:0;border-top:1px solid var(--linea)}
+dialog{margin:auto;width:min(92vw,440px);border:1px solid var(--linea);border-radius:16px;background:var(--panel);color:var(--texto);padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.65)}dialog form{display:grid;gap:16px}dialog ol{padding-left:20px;display:grid;gap:6px}
+dialog .acc{display:flex;gap:10px}a{color:var(--cinta)}
+[hidden]{display:none!important}
+@media(min-width:900px){main{grid-template-columns:400px 1fr;gap:28px;align-items:start}.monitor{border:0;padding-top:12px}.pantalla{height:min(66dvh,640px)}.editor{padding-top:12px}.fila{flex-wrap:wrap;overflow:visible}}
+</style>
+</head>
+<body>
+<header><div class="marca">editor<b>4k</b></div><select id="historia" aria-label="Historia"></select></header>
+<main>
+  <section class="monitor" aria-label="Vista previa">
+    <div class="pantalla"><iframe id="vista" title="Vista previa del video" sandbox="allow-scripts allow-same-origin"></iframe></div>
+    <div class="mando"><button id="tocar" aria-label="Reproducir"></button><div class="cinta" id="cinta"></div><span id="reloj"></span></div>
+  </section>
+  <section class="editor" id="editor" aria-live="off">
+    <h2 id="tituloEscena"></h2>
+    <div class="campo"><label for="voz">Lo que dice el locutor</label><textarea id="voz" rows="3" maxlength="220"></textarea><p class="nota" id="notaVoz"></p></div>
+    <div class="campo"><div class="rotulo">Personaje u objeto</div><div class="fila" id="motivo"></div></div>
+    <div class="campo"><div class="rotulo">Lugar</div><div class="fila" id="fondo"></div></div>
+    <div class="campo"><div class="rotulo">Luz</div><div class="fila" id="cielo"></div></div>
+    <div class="campo"><div class="rotulo">Clima</div><div class="fichas" id="clima"></div></div>
+    <div class="campo"><div class="rotulo">Movimiento de cámara</div><div class="fichas" id="camara"></div></div>
+    <hr>
+    <h2>Todo el video</h2>
+    <div class="campo"><label for="final">Texto al cierre</label><input id="final" maxlength="60" autocomplete="off"></div>
+    <div class="campo"><div class="rotulo">Música</div><div class="fichas" id="musica"></div></div>
+    <div class="campo"><div class="rotulo">Vista previa</div><div class="fichas"><button id="prueba" aria-pressed="false">Voz de prueba del celular</button></div><p class="nota">El video final usa la voz del locutor, no la de tu celular.</p></div>
+  </section>
+</main>
+<div class="pie"><button id="deshacer" disabled>Volver al original</button><button id="crear">Crear video</button></div>
+<dialog id="dialogo"><form method="dialog">
+  <h2>Crear el video</h2>
+  <div id="conCambios" class="campo"><label for="nombre">Nombre de tu versión</label><input id="nombre" pattern="[a-z0-9\-]+" maxlength="50" autocapitalize="none" autocomplete="off" spellcheck="false"><p class="nota" id="notaNombre">Solo minúsculas, números y guiones.</p></div>
+  <ol id="pasos"></ol>
+  <div class="acc"><button class="no" value="no" type="button" id="cerrar">Cancelar</button><button class="ok" type="button" id="ir">Abrir GitHub</button></div>
+</form></dialog>
+<script type="module">
+import { CIELOS, FONDOS, MOTIVOS, CLIMAS, CAMARAS, halo } from './compartido/arte.js';
+import { componer, planificar } from './compartido/componer.js';
+const $ = id => document.getElementById(id);
+const dueno = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'vxniel';
+const nombreRepo = location.hostname.endsWith('.github.io') ? (location.pathname.split('/')[1] || 'editor4k') : 'editor4k';
+const REPO = `https://github.com/${dueno}/${nombreRepo}`, MUSICAS = { nostalgia: 'Nostalgia', misterio: 'Misterio', tension: 'Tensión', alegre: 'Alegre' };
+const guarda = { leer: k => { try { return JSON.parse(localStorage.getItem('e4k:' + k)); } catch { return null; } }, poner: (k, v) => { try { v == null ? localStorage.removeItem('e4k:' + k) : localStorage.setItem('e4k:' + k, JSON.stringify(v)); } catch {} } };
+let h, original, sel = 0, t = 0, sonando = false, plan, dicha = -1;
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>', PAUSA = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+
+function mini(e, partes = 'todo') {
+  const c = CIELOS[e.cielo] || CIELOS.noche, F = (FONDOS[e.fondo] || FONDOS.mar).f(c), id = 'g' + e.cielo, y = e.fondo === 'mar' || e.fondo === 'colina' ? 1440 : 1600;
+  const g = `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${c.a}"/><stop offset=".46" stop-color="${c.b}"/><stop offset=".78" stop-color="${c.c}"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#${id})"/>`;
+  return `<svg viewBox="0 ${partes === 'motivo' ? 560 : 300} 1080 1340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${halo(c)}${g}${partes === 'cielo' ? '' : F[0] + F[1]}${partes === 'fondo' || partes === 'cielo' ? '' : `<g transform="translate(540 ${y})">${MOTIVOS[e.motivo].f(c)}</g>`}${partes === 'cielo' ? '' : F[2]}</svg>`;
+}
+const mandar = m => $('vista').contentWindow?.postMessage(m, '*');
+let espera; const pintarVista = (ya) => { clearTimeout(espera); espera = setTimeout(() => { $('vista').srcdoc = componer(h, { vista: true }); }, ya ? 0 : 260); };
+function cambio(fn, vista = true) { parar(); fn(); guarda.poner(h.id, h); plan = planificar(h); t = plan.escenas[sel].inicio + Math.min(1.4, plan.escenas[sel].dur / 2); pintar(); if (vista) pintarVista(); }
+function pintar() {
+  const e = h.escenas[sel], cambiada = JSON.stringify(h) !== JSON.stringify(original);
+  $('tituloEscena').textContent = `Escena ${sel + 1} de ${h.escenas.length}`;
+  if (document.activeElement !== $('voz')) $('voz').value = e.voz;
+  if (document.activeElement !== $('final')) $('final').value = h.final || '';
+  const v = plan.escenas[sel].vozDur; $('notaVoz').textContent = v > 6.5 ? `Unos ${Math.round(v)} s. Es largo para una escena: prueba con menos palabras.` : `Unos ${Math.max(1, Math.round(v))} s de voz.`; $('notaVoz').classList.toggle('alto', v > 6.5);
+  $('cinta').innerHTML = h.escenas.map((x, i) => `<button data-i="${i}" style="flex-grow:${plan.escenas[i].dur}" aria-pressed="${i === sel}" aria-label="Escena ${i + 1}">${mini(x)}<span>${i + 1}</span></button>`).join('') + '<div id="aguja"></div>';
+  const base = { cielo: e.cielo, fondo: e.fondo, motivo: e.motivo };
+  const fila = (id, tabla, partes) => { const pos = $(id).scrollLeft; $(id).innerHTML = Object.entries(tabla).map(([k, o]) => `<button class="op" data-k="${k}" aria-pressed="${e[id] === k}"><i>${mini({ ...base, [id]: k }, partes)}</i>${o.nombre}</button>`).join(''); $(id).scrollLeft = pos; };
+  fila('motivo', MOTIVOS, 'motivo'); fila('fondo', FONDOS, 'fondo'); fila('cielo', CIELOS, 'cielo');
+  const fichas = (id, tabla, act) => { $(id).innerHTML = Object.entries(tabla).map(([k, n]) => `<button data-k="${k}" aria-pressed="${act === k}">${n}</button>`).join(''); };
+  fichas('clima', CLIMAS, e.clima); fichas('camara', CAMARAS, e.camara); fichas('musica', MUSICAS, h.musica);
+  $('deshacer').disabled = !cambiada; aguja();
+}
+function aguja() {
+  const a = $('aguja'), bs = $('cinta').querySelectorAll('button'); let i = plan.escenas.findIndex(p => t < p.inicio + p.dur); if (i < 0) i = bs.length - 1;
+  const p = plan.escenas[i], b = bs[i]; if (a && b) a.style.left = b.offsetLeft + b.offsetWidth * Math.min(1, (t - p.inicio) / p.dur) + 'px';
+  $('reloj').textContent = `${Math.floor(t)} / ${Math.round(plan.total)} s`;
+}
+const boton = () => { $('tocar').innerHTML = sonando ? PAUSA : PLAY; $('tocar').setAttribute('aria-label', sonando ? 'Pausar' : 'Reproducir'); };
+function parar() { if (sonando) mandar({ e4k: 'pausa' }); sonando = false; dicha = -1; window.speechSynthesis?.cancel(); boton(); }
+function hablar(i) { const u = new SpeechSynthesisUtterance(h.escenas[i].voz), vs = speechSynthesis.getVoices().filter(v => v.lang.startsWith('es')); u.voice = vs.find(v => /CL|419|MX|US/.test(v.lang)) || vs[0] || null; u.lang = u.voice?.lang || 'es-CL'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+addEventListener('message', m => {
+  if (m.source !== $('vista').contentWindow) return; const d = m.data || {};
+  if (d.e4k === 'lista') mandar({ e4k: 'ir', t });
+  if (d.e4k === 'tiempo') { t = d.t; if (sonando) { const i = plan.escenas.findLastIndex(p => t >= p.vozInicio - .25); if (i > dicha && $('prueba').getAttribute('aria-pressed') === 'true') hablar(i); dicha = Math.max(dicha, i); if (!d.toca) parar(); } aguja(); }
+});
+$('tocar').onclick = () => { if (sonando) return parar(); if (t >= plan.total - .05) t = 0; dicha = plan.escenas.findLastIndex(p => t > p.vozInicio + .3); sonando = true; mandar({ e4k: 'ir', t }); mandar({ e4k: 'tocar' }); boton(); };
+$('cinta').onclick = e => { const b = e.target.closest('button'); if (!b) return; parar(); sel = +b.dataset.i; const p = plan.escenas[sel]; t = p.inicio + Math.min(1.4, p.dur / 2); document.activeElement?.blur?.(); pintar(); mandar({ e4k: 'ir', t }); for (const id of ['motivo', 'fondo', 'cielo']) { const a = $(id).querySelector('[aria-pressed=true]'); if (a) $(id).scrollLeft = a.offsetLeft - $(id).clientWidth / 2 + 42; } };
+for (const id of ['motivo', 'fondo', 'cielo', 'clima', 'camara']) $(id).onclick = e => { const b = e.target.closest('button'); if (b) cambio(() => { h.escenas[sel][id] = b.dataset.k; delete h.escenas[sel].medio; }); };
+$('musica').onclick = e => { const b = e.target.closest('button'); if (b) cambio(() => { h.musica = b.dataset.k; }, false); };
+$('voz').oninput = () => cambio(() => { h.escenas[sel].voz = $('voz').value; });
+$('final').oninput = () => cambio(() => { h.final = $('final').value; });
+$('prueba').onclick = () => { const b = $('prueba'), on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (!on) window.speechSynthesis?.cancel(); };
+$('prueba').hidden = !('speechSynthesis' in window);
+$('deshacer').onclick = () => { if (confirm('¿Borrar tus cambios y volver a la historia original?')) { guarda.poner(h.id, null); h = structuredClone(original); cambio(() => {}); guarda.poner(h.id, null); } };
+$('crear').onclick = () => {
+  parar(); const c = JSON.stringify(h) !== JSON.stringify(original); $('conCambios').hidden = !c; if (c) $('nombre').value = h.id + '-2';
+  $('pasos').innerHTML = (c ? ['Se abre GitHub con tu historia ya escrita.', 'Toca <b>Commit changes</b> y confirma. El video empieza a crearse solo.'] : ['Toca <b>Run workflow</b>.', `Escribe <b>${h.id}</b>, elige la calidad y confirma.`]).concat('En la pestaña <b>Actions</b>, abre la ejecución. Cuando termine, descarga el MP4 en <b>Artifacts</b>.').map(x => `<li>${x}</li>`).join('');
+  $('dialogo').showModal();
+};
+$('cerrar').onclick = () => $('dialogo').close();
+$('ir').onclick = () => {
+  if ($('conCambios').hidden) { open(`${REPO}/actions/workflows/crear-video.yml`, '_blank', 'noopener'); return $('dialogo').close(); }
+  const n = $('nombre').value.trim(); if (!/^[a-z0-9-]+$/.test(n) || lista.some(x => x.id === n)) { $('notaNombre').textContent = lista.some(x => x.id === n) ? 'Ese nombre ya existe. Usa otro.' : 'Usa solo minúsculas, números y guiones, sin espacios.'; $('notaNombre').classList.add('alto'); return $('nombre').focus(); }
+  const copia = { ...h, id: n }; let txt = JSON.stringify(copia, null, 1); if (encodeURIComponent(txt).length > 6500) txt = JSON.stringify(copia);
+  open(`${REPO}/new/main/historias?filename=${n}.json&value=${encodeURIComponent(txt)}`, '_blank', 'noopener'); $('dialogo').close();
+};
+async function abrir(id) { parar(); original = await (await fetch(`historias/${id}.json`)).json(); h = guarda.leer(id) || structuredClone(original); sel = 0; plan = planificar(h); t = 1.4; guarda.poner('ultima', id); $('historia').value = id; pintar(); pintarVista(true); }
+const lista = await (await fetch('compartido/lista.json')).json();
+try { // historias que guardaste en GitHub y no vienen en la lista base
+  const r = await fetch(`https://api.github.com/repos/${dueno}/${nombreRepo}/contents/historias`, { signal: AbortSignal.timeout(2500) });
+  if (r.ok) for (const f of await r.json()) { const id = f.name.replace(/\.json$/, ''); if (/^[a-z0-9-]+$/.test(id) && !lista.some(x => x.id === id)) lista.push({ id, titulo: id }); }
+} catch {}
+$('historia').innerHTML = lista.map(x => `<option value="${x.id}">${x.titulo}</option>`).join('');
+$('historia').onchange = e => abrir(e.target.value);
+const ult = guarda.leer('ultima'); boton(); abrir(lista.some(x => x.id === ult) ? ult : 'caleuche');
+addEventListener('resize', () => plan && aguja());
+</script>
+</body>
+</html>

@@ -1,1 +1,57 @@
 # editor4k
+
+Editor de historias en video vertical para Reels, TikTok y Shorts. Eliges una historia, cambias el texto y las escenas, y sale un MP4 con locutor, música y subtítulos, en Full HD o 4K.
+
+## Crear un video desde el celular
+
+1. Abre el editor: `https://vxniel.github.io/editor4k/` (requiere activar GitHub Pages, ver abajo).
+2. Elige una historia y edítala. Los cambios quedan guardados en tu navegador.
+3. Toca **Crear video** y sigue los pasos. GitHub crea el video solo.
+4. En **Actions**, abre la ejecución y descarga el MP4 en **Artifacts**. Queda disponible 30 días.
+
+Para crear una historia en 4K: **Actions > Crear video > Run workflow**, y elige `4K`.
+
+### Activar el editor (una sola vez)
+
+**Settings > Pages > Deploy from a branch**, rama `main`, carpeta `/ (root)`.
+
+## Crear un video en el PC
+
+Necesitas Node 22.19 o superior, Python 3.10 o superior, FFmpeg y Chrome.
+
+```bash
+npm install
+pip install -r motor/requirements.txt
+npm run video caleuche            # Full HD
+npm run video caleuche -- --4k    # 4K
+npm run editor                    # editor en http://localhost:4000
+```
+
+## Usar tus propios videos o imágenes
+
+Sube el archivo a `medios/` y agrégalo a la escena en el JSON de la historia:
+
+```json
+{ "voz": "Lo que dice el locutor", "medio": "medios/perro/escena1.mp4" }
+```
+
+Reemplaza el dibujo de esa escena y mantiene voz, música y subtítulos. El sonido original del clip no se usa.
+
+## Carpetas
+
+| Carpeta | Qué contiene |
+| --- | --- |
+| `index.html` | El editor |
+| `historias/` | Un JSON por historia |
+| `compartido/` | Dibujos y armado de escenas, común al editor y al motor |
+| `motor/` | Voz, música y creación del video |
+| `medios/` | Tus videos e imágenes |
+
+Si el locutor pronuncia mal una palabra, agrégala a `PRONUNCIA` en `motor/voz.py`.
+
+## Créditos
+
+- [HyperFrames](https://github.com/heygen-com/hyperframes), de HeyGen, licencia Apache 2.0. Se usa como dependencia, sin modificar. Este proyecto no está afiliado a HeyGen.
+- [GSAP](https://gsap.com/standard-license), licencia estándar de GSAP.
+- [Piper](https://github.com/OHF-Voice/piper1-gpl) con la voz `es_ES-davefx-medium`.
+- Tipografía Bricolage Grotesque, licencia SIL OFL (`vendor/bricolage-LICENSE.txt`).

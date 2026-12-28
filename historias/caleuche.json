@@ -1,0 +1,49 @@
+{
+  "id": "caleuche",
+  "titulo": "El Caleuche",
+  "final": "¿Tú subirías? Parte 2",
+  "musica": "misterio",
+  "subtitulos": true,
+  "escenas": [
+    {
+      "voz": "En Chiloé hay un barco que solo navega de noche.",
+      "cielo": "noche",
+      "fondo": "mar",
+      "motivo": "palafitos",
+      "clima": "niebla",
+      "camara": "bajar"
+    },
+    {
+      "voz": "Mateo perdió a su hermano en el mar hace diez años.",
+      "cielo": "noche",
+      "fondo": "mar",
+      "motivo": "bote",
+      "clima": "niebla",
+      "camara": "acercar"
+    },
+    {
+      "voz": "Esa noche, la niebla se abrió. Y escuchó música.",
+      "cielo": "tormenta",
+      "fondo": "mar",
+      "motivo": "bote",
+      "clima": "niebla",
+      "camara": "alejar"
+    },
+    {
+      "voz": "Era el Caleuche. Y en la cubierta, alguien lo saludaba.",
+      "cielo": "noche",
+      "fondo": "mar",
+      "motivo": "velero",
+      "clima": "niebla",
+      "camara": "derecha"
+    },
+    {
+      "voz": "Era su hermano. No había envejecido ni un solo día.",
+      "cielo": "noche",
+      "fondo": "mar",
+      "motivo": "persona",
+      "clima": "niebla",
+      "camara": "acercar"
+    }
+  ]
+}

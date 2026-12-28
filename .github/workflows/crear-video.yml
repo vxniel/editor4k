@@ -1,0 +1,48 @@
+name: Crear video
+on:
+  workflow_dispatch:
+    inputs:
+      historia: { description: 'Nombre de la historia (ej: caleuche)', required: true, default: caleuche }
+      calidad: { description: Calidad, type: choice, options: [Full HD, 4K], default: Full HD }
+  push:
+    paths: ['historias/*.json']
+permissions: { contents: read }
+jobs:
+  elegir:
+    runs-on: ubuntu-latest
+    outputs: { lista: '${{ steps.l.outputs.lista }}' }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - id: l
+        env: { HISTORIA: '${{ inputs.historia }}', ANTES: '${{ github.event.before }}' }
+        run: |
+          if [ -n "$HISTORIA" ]; then n="$HISTORIA"
+          else
+            git cat-file -e "$ANTES^{commit}" 2>/dev/null || ANTES=HEAD~1
+            n=$(git diff --name-only --diff-filter=AM "$ANTES" HEAD -- 'historias/*.json' | xargs -r -n1 basename -s .json)
+          fi
+          # Si cambian muchas a la vez no se crean todas: usa "Run workflow" para elegir una.
+          if [ "$(echo "$n" | grep -c .)" -gt 3 ]; then echo "Cambiaron más de 3 historias: no se crean videos." >> "$GITHUB_STEP_SUMMARY"; n=""; fi
+          echo "lista=$(echo "$n" | jq -Rnc '[inputs | select(test("^[a-z0-9-]+$"))]')" >> "$GITHUB_OUTPUT"
+  video:
+    needs: elegir
+    if: needs.elegir.outputs.lista != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { historia: '${{ fromJSON(needs.elegir.outputs.lista) }}' } }
+    env: { HISTORIA: '${{ matrix.historia }}', EXTRA: "${{ inputs.calidad == '4K' && '--4k' || '' }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12', cache: pip, cache-dependency-path: motor/requirements.txt }
+      - uses: actions/cache@v6
+        with: { path: .cache/*.onnx*, key: voz-davefx-1 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: npm ci && pip install -q -r motor/requirements.txt
+      - run: npm test
+      - run: node motor/crear.mjs "$HISTORIA" $EXTRA
+      - uses: actions/upload-artifact@v7
+        with: { path: videos/*.mp4, archive: false, if-no-files-found: error, retention-days: 30 }

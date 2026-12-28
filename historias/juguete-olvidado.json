@@ -1,0 +1,49 @@
+{
+  "id": "juguete-olvidado",
+  "titulo": "El juguete olvidado",
+  "final": "¿Qué juguete guardas todavía?",
+  "musica": "nostalgia",
+  "subtitulos": true,
+  "escenas": [
+    {
+      "voz": "Tito llevaba veinticinco años encerrado en una caja.",
+      "cielo": "interior",
+      "fondo": "sala",
+      "motivo": "robot",
+      "clima": "polvo",
+      "camara": "acercar"
+    },
+    {
+      "voz": "Su dueña, Elena, le había prometido volver.",
+      "cielo": "atardecer",
+      "fondo": "colina",
+      "motivo": "nino",
+      "clima": "petalos",
+      "camara": "derecha"
+    },
+    {
+      "voz": "Contó cada día. Hasta que se le acabó la cuerda.",
+      "cielo": "noche",
+      "fondo": "sala",
+      "motivo": "robot",
+      "clima": "nada",
+      "camara": "alejar"
+    },
+    {
+      "voz": "Entonces, la caja se abrió. Y ahí estaba ella.",
+      "cielo": "interior",
+      "fondo": "sala",
+      "motivo": "caja",
+      "clima": "polvo",
+      "camara": "subir"
+    },
+    {
+      "voz": "No era Elena. Era su hija. La promesa estaba cumplida.",
+      "cielo": "atardecer",
+      "fondo": "sala",
+      "motivo": "robot",
+      "clima": "polvo",
+      "camara": "acercar"
+    }
+  ]
+}
