@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'">
 <title>editor4k</title>
 <meta name="description" content="Editor de historias en video vertical">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc93c'/%3E%3Cpath d='M12 8v16l12-8z' fill='%231d1703'/%3E%3C/svg%3E">
@@ -46,14 +47,19 @@ textarea,.campo input{width:100%;border:1px solid var(--linea);border-radius:10p
 .fichas{display:flex;flex-wrap:wrap;gap:8px}
 .fichas button{min-height:44px;padding:0 14px;border-radius:10px;background:var(--panel);border:1px solid var(--linea)}
 .fichas button[aria-pressed=true]{background:var(--cinta);border-color:var(--cinta);color:var(--tinta);font-weight:700}
-.pie{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--linea);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+.pie{flex-wrap:wrap;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--linea);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
 .pie button,dialog .ok,dialog .no{min-height:50px;padding:0 20px;border-radius:12px;font-weight:700}
 #crear,dialog .ok{background:var(--cinta);color:var(--tinta);flex:1;max-width:420px}
 #deshacer,dialog .no{background:var(--alza)}#deshacer:disabled{opacity:.45;cursor:default}
 hr{border:0;border-top:1px solid var(--linea)}
 dialog{margin:auto;width:min(92vw,440px);border:1px solid var(--linea);border-radius:16px;background:var(--panel);color:var(--texto);padding:22px}
 dialog::backdrop{background:rgba(0,0,0,.65)}dialog form{display:grid;gap:16px}dialog ol{padding-left:20px;display:grid;gap:6px}
-dialog .acc{display:flex;gap:10px}a{color:var(--cinta)}
+dialog .acc{display:flex;gap:10px}dialog{max-height:92dvh;overflow:auto}
+.enlace{min-height:44px;text-decoration:underline;color:var(--suave);justify-self:start;padding:0}
+#estado{flex-basis:100%;display:flex;align-items:center;gap:12px;font-size:15px;max-width:1048px}#estado span{flex:1}
+.punto{width:12px;height:12px;border-radius:50%;background:var(--rec);flex:none;animation:late 1.4s infinite}@keyframes late{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.punto{animation:none}}
+.baja{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--cinta);color:var(--tinta);font-weight:700;text-decoration:none}
+#videos{display:grid;gap:10px;list-style:none;padding:0}#videos li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--panel)}#videos div{flex:1;min-width:0}#videos small{display:block;color:var(--suave);font-size:14px}a{color:var(--cinta)}
 [hidden]{display:none!important}
 @media(min-width:900px){main{grid-template-columns:400px 1fr;gap:28px;align-items:start}.monitor{border:0;padding-top:12px}.pantalla{height:min(66dvh,640px)}.editor{padding-top:12px}.fila{flex-wrap:wrap;overflow:visible}}
 </style>
@@ -78,14 +84,32 @@ dialog .acc{display:flex;gap:10px}a{color:var(--cinta)}
     <div class="campo"><label for="final">Texto al cierre</label><input id="final" maxlength="60" autocomplete="off"></div>
     <div class="campo"><div class="rotulo">Música</div><div class="fichas" id="musica"></div></div>
     <div class="campo"><div class="rotulo">Vista previa</div><div class="fichas"><button id="prueba" aria-pressed="false">Voz de prueba del celular</button></div><p class="nota">El video final usa la voz del locutor, no la de tu celular.</p></div>
+    <hr>
+    <h2>Mis videos</h2>
+    <p class="nota" id="sinVideos">Aquí aparecen los videos que crees desde este celular.</p>
+    <ul id="videos"></ul>
+    <button class="enlace" id="olvidar" hidden>Borrar mi clave de este celular</button>
   </section>
 </main>
-<div class="pie"><button id="deshacer" disabled>Volver al original</button><button id="crear">Crear video</button></div>
-<dialog id="dialogo"><form method="dialog">
-  <h2>Crear el video</h2>
-  <div id="conCambios" class="campo"><label for="nombre">Nombre de tu versión</label><input id="nombre" pattern="[a-z0-9\-]+" maxlength="50" autocapitalize="none" autocomplete="off" spellcheck="false"><p class="nota" id="notaNombre">Solo minúsculas, números y guiones.</p></div>
-  <ol id="pasos"></ol>
-  <div class="acc"><button class="no" value="no" type="button" id="cerrar">Cancelar</button><button class="ok" type="button" id="ir">Abrir GitHub</button></div>
+<div class="pie"><div id="estado" role="status" hidden></div><button id="deshacer" disabled>Volver al original</button><button id="crear">Crear video</button></div>
+<dialog id="dlgClave"><form id="formClave">
+  <h2>Conecta la app con GitHub</h2>
+  <p>Se hace una sola vez. La clave solo permite crear videos en este repositorio.</p>
+  <ol>
+    <li><a id="linkClave" target="_blank" rel="noopener">Abre GitHub para crear la clave</a>. Los datos ya vienen llenos.</li>
+    <li>En <b>Repository access</b>, elige <b>Only select repositories</b> y marca <b id="nombreRepo"></b>.</li>
+    <li>Baja, toca <b>Generate token</b> y copia la clave.</li>
+    <li>Vuelve aquí y pégala.</li>
+  </ol>
+  <div class="campo"><label for="clave">Clave de GitHub</label><input id="clave" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_..."><p class="nota" id="notaClave">Se guarda solo en este navegador. No la compartas con nadie.</p></div>
+  <div class="acc"><button class="no" type="button" data-cerrar>Cancelar</button><button class="ok" id="guardarClave">Guardar clave</button></div>
+</form></dialog>
+<dialog id="dlgCrear"><form id="formCrear">
+  <h2>Crear video</h2>
+  <p id="resumen"></p>
+  <div class="campo"><div class="rotulo">Calidad</div><div class="fichas" id="calidad"><button type="button" data-k="Full HD" aria-pressed="true">Full HD</button><button type="button" data-k="4K" aria-pressed="false">4K</button></div><p class="nota" id="notaCalidad"></p></div>
+  <p class="nota alto" id="errorCrear" hidden></p>
+  <div class="acc"><button class="no" type="button" data-cerrar>Cancelar</button><button class="ok" id="lanzar">Crear video</button></div>
 </form></dialog>
 <script type="module">
 import { CIELOS, FONDOS, MOTIVOS, CLIMAS, CAMARAS, halo } from './compartido/arte.js';
@@ -142,28 +166,89 @@ $('final').oninput = () => cambio(() => { h.final = $('final').value; });
 $('prueba').onclick = () => { const b = $('prueba'), on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (!on) window.speechSynthesis?.cancel(); };
 $('prueba').hidden = !('speechSynthesis' in window);
 $('deshacer').onclick = () => { if (confirm('¿Borrar tus cambios y volver a la historia original?')) { guarda.poner(h.id, null); h = structuredClone(original); cambio(() => {}); guarda.poner(h.id, null); } };
-$('crear').onclick = () => {
-  parar(); const c = JSON.stringify(h) !== JSON.stringify(original); $('conCambios').hidden = !c; if (c) $('nombre').value = h.id + '-2';
-  $('pasos').innerHTML = (c ? ['Se abre GitHub con tu historia ya escrita.', 'Toca <b>Commit changes</b> y confirma. El video empieza a crearse solo.'] : ['Toca <b>Run workflow</b>.', `Escribe <b>${h.id}</b>, elige la calidad y confirma.`]).concat('En la pestaña <b>Actions</b>, abre la ejecución. Cuando termine, descarga el MP4 en <b>Artifacts</b>.').map(x => `<li>${x}</li>`).join('');
-  $('dialogo').showModal();
+
+// --- Crear el video en GitHub ---
+const API = `https://api.github.com/repos/${dueno}/${nombreRepo}`, FLUJO = 'crear-video.yml';
+const clave = () => guarda.leer('clave');
+async function gh(ruta, op = {}, token = clave()) {
+  let r; try { r = await fetch(API + ruta, { ...op, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' } }); }
+  catch { throw Object.assign(new Error('No hay conexión. Revisa tu internet e intenta de nuevo.'), { red: true }); }
+  if (r.status === 401) throw Object.assign(new Error('La clave no sirve o ya venció. Crea una nueva.'), { clave: true });
+  if (r.status === 403 && r.headers.get('x-ratelimit-remaining') === '0') throw Object.assign(new Error('GitHub pide esperar unos minutos antes de seguir.'), { red: true });
+  if (r.status === 403 || r.status === 404) throw Object.assign(new Error(`La clave no tiene permiso para crear videos en ${nombreRepo}. Revisa que hayas marcado ese repositorio.`), { clave: true });
+  if (!r.ok) throw new Error(`GitHub respondió con un error (${r.status}). Intenta de nuevo en un minuto.`);
+  return r.status === 204 ? null : r.json().catch(() => null);
+}
+const videos = () => guarda.leer('videos') || [], cambiarVideo = (p, d) => { guarda.poner('videos', videos().map(v => v.p === p ? { ...v, ...d } : v)); pintarVideos(); };
+const esc = t => String(t).replace(/[&<>"]/g, m => `&#${m.charCodeAt(0)};`), enCurso = v => !v.fin;
+const enlace = v => `${REPO}/actions/runs/${Number(v.run)}/artifacts/${Number(v.art)}`;
+const paso = v => v.paso || 'En la fila de GitHub';
+function pintarVideos() {
+  const vs = videos(), act = vs.find(enCurso), listo = vs.find(v => v.aviso);
+  $('sinVideos').hidden = !!vs.length; $('olvidar').hidden = !clave();
+  $('videos').innerHTML = vs.map(v => `<li><div>${esc(v.titulo)}<small>${v.fin === 'ok' ? `${esc(v.calidad)}, ${new Date(v.t).toLocaleDateString('es-CL', { day: 'numeric', month: 'long' })}` : v.fin ? 'No se pudo crear' : esc(paso(v))}</small></div>${v.fin === 'ok' ? (Date.now() - v.t < 29 * 864e5 ? `<a class="baja" href="${enlace(v)}" target="_blank" rel="noopener">Descargar</a>` : '<small>Venció</small>') : v.run ? `<a href="${REPO}/actions/runs/${Number(v.run)}" target="_blank" rel="noopener">Ver</a>` : ''}</li>`).join('');
+  const e = $('estado'); e.hidden = !(act || listo);
+  if (act) { const m = Math.floor((Date.now() - act.t) / 60000); e.innerHTML = `<i class="punto"></i><span><b>${esc(act.titulo)}</b>: ${esc(paso(act))}${m ? `, ${m} min` : ''}</span>`; }
+  else if (listo) e.innerHTML = listo.fin === 'ok' ? `<span><b>${esc(listo.titulo)}</b> está listo</span><a class="baja" data-visto href="${enlace(listo)}" target="_blank" rel="noopener">Descargar</a>` : `<span>No se pudo crear <b>${esc(listo.titulo)}</b>. Intenta de nuevo.</span><button class="enlace" data-visto>Cerrar</button>`;
+  document.body.style.paddingBottom = $('estado').hidden ? '' : 'calc(156px + env(safe-area-inset-bottom))';
+}
+$('estado').onclick = e => { if (e.target.closest('[data-visto]')) setTimeout(() => { guarda.poner('videos', videos().map(v => ({ ...v, aviso: false }))); pintarVideos(); }, 300); };
+let reloj2, fallas = 0;
+async function seguir() {
+  clearTimeout(reloj2); const act = videos().filter(enCurso); if (!act.length || !clave()) return pintarVideos();
+  try {
+    let runs; for (const v of act) {
+      let run;
+      if (v.run) run = await gh(`/actions/runs/${v.run}`);
+      else { runs ??= (await gh(`/actions/workflows/${FLUJO}/runs?event=workflow_dispatch&per_page=30`)).workflow_runs; run = runs.find(r => (r.display_title || '').includes(v.p)); }
+      if (!run) { if (Date.now() - v.t > 5 * 60000) cambiarVideo(v.p, { fin: 'mal', aviso: true }); continue; }
+      if (run.status === 'completed') {
+        const art = run.conclusion === 'success' && (await gh(`/actions/runs/${run.id}/artifacts`)).artifacts.find(a => a.name.endsWith('.mp4'));
+        cambiarVideo(v.p, { run: run.id, art: art?.id, fin: art ? 'ok' : 'mal', aviso: true });
+      } else {
+        const ps = (await gh(`/actions/runs/${run.id}/jobs`)).jobs.flatMap(j => j.steps || []).find(s => s.status === 'in_progress' && /^(Preparar|Grabar|Guardar)/.test(s.name));
+        cambiarVideo(v.p, { run: run.id, paso: ps ? { P: 'Preparando el locutor', G: /^Grabar/.test(ps.name) ? 'Grabando el video' : 'Guardando el video' }[ps.name[0]] : v.paso });
+      }
+    }
+    fallas = 0;
+  } catch (e) { if (e.clave) { act.forEach(v => cambiarVideo(v.p, { paso: 'Falta una clave válida para ver el avance' })); return; } fallas++; }
+  pintarVideos(); if (videos().some(enCurso)) reloj2 = setTimeout(seguir, Math.min(60000, 8000 * (1 + fallas)));
+}
+addEventListener('visibilitychange', () => { if (!document.hidden) seguir(); });
+
+let calidad = 'Full HD';
+const pedirClave = msj => { $('clave').value = ''; $('notaClave').textContent = msj || 'Se guarda solo en este navegador. No la compartas con nadie.'; $('notaClave').classList.toggle('alto', !!msj); $('dlgClave').showModal(); };
+$('nombreRepo').textContent = nombreRepo;
+$('linkClave').href = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({ name: nombreRepo, description: 'Crear videos desde la app', target_name: dueno, expires_in: '90', actions: 'write' })}`;
+document.querySelectorAll('[data-cerrar]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+$('olvidar').onclick = () => { if (confirm('¿Borrar la clave de este celular? Para crear videos tendrás que poner otra.')) { guarda.poner('clave', null); pintarVideos(); } };
+const pintarCalidad = () => { for (const b of $('calidad').children) b.setAttribute('aria-pressed', b.dataset.k === calidad); $('notaCalidad').textContent = calidad === '4K' ? 'Tarda más y pesa más. Instagram y TikTok suelen bajarla a Full HD.' : 'La mejor opción para Reels, TikTok y Shorts. Tarda unos 3 minutos.'; };
+$('calidad').onclick = e => { const b = e.target.closest('button'); if (b) { calidad = b.dataset.k; pintarCalidad(); } };
+$('crear').onclick = () => { parar(); if (!clave()) return pedirClave(); $('resumen').textContent = `${h.titulo}, unos ${Math.round(plan.total)} segundos.`; $('errorCrear').hidden = true; pintarCalidad(); $('dlgCrear').showModal(); };
+$('formClave').onsubmit = async e => {
+  e.preventDefault(); const k = $('clave').value.trim(), b = $('guardarClave'), mal = m => { $('notaClave').textContent = m; $('notaClave').classList.add('alto'); };
+  if (!/^(github_pat_|ghp_)\w{20,}$/.test(k)) return mal('Eso no parece una clave de GitHub. Debe empezar con github_pat_');
+  b.disabled = true; b.textContent = 'Revisando...';
+  try { await gh(`/actions/workflows/${FLUJO}/runs?per_page=1`, {}, k); guarda.poner('clave', k); $('clave').value = ''; $('dlgClave').close(); pintarVideos(); seguir(); $('crear').click(); }
+  catch (x) { mal(x.message); } finally { b.disabled = false; b.textContent = 'Guardar clave'; }
 };
-$('cerrar').onclick = () => $('dialogo').close();
-$('ir').onclick = () => {
-  if ($('conCambios').hidden) { open(`${REPO}/actions/workflows/crear-video.yml`, '_blank', 'noopener'); return $('dialogo').close(); }
-  const n = $('nombre').value.trim(); if (!/^[a-z0-9-]+$/.test(n) || lista.some(x => x.id === n)) { $('notaNombre').textContent = lista.some(x => x.id === n) ? 'Ese nombre ya existe. Usa otro.' : 'Usa solo minúsculas, números y guiones, sin espacios.'; $('notaNombre').classList.add('alto'); return $('nombre').focus(); }
-  const copia = { ...h, id: n }; let txt = JSON.stringify(copia, null, 1); if (encodeURIComponent(txt).length > 6500) txt = JSON.stringify(copia);
-  open(`${REPO}/new/main/historias?filename=${n}.json&value=${encodeURIComponent(txt)}`, '_blank', 'noopener'); $('dialogo').close();
+$('formCrear').onsubmit = async e => {
+  e.preventDefault(); const b = $('lanzar'); b.disabled = true; b.textContent = 'Enviando...'; $('errorCrear').hidden = true;
+  const p = Math.random().toString(36).slice(2, 8).padEnd(6, '0');
+  try {
+    await gh(`/actions/workflows/${FLUJO}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { historia: h.id, calidad, datos: JSON.stringify(h), pedido: p } }) });
+    guarda.poner('videos', [{ p, titulo: h.titulo, calidad, t: Date.now() }, ...videos().map(v => ({ ...v, aviso: false }))].slice(0, 20));
+    $('dlgCrear').close(); pintarVideos(); setTimeout(seguir, 4000);
+  } catch (x) { if (x.clave) { $('dlgCrear').close(); pedirClave(x.message); } else { $('errorCrear').textContent = x.message; $('errorCrear').hidden = false; } }
+  finally { b.disabled = false; b.textContent = 'Crear video'; }
 };
 async function abrir(id) { parar(); original = await (await fetch(`historias/${id}.json`)).json(); h = guarda.leer(id) || structuredClone(original); sel = 0; plan = planificar(h); t = 1.4; guarda.poner('ultima', id); $('historia').value = id; pintar(); pintarVista(true); }
 const lista = await (await fetch('compartido/lista.json')).json();
-try { // historias que guardaste en GitHub y no vienen en la lista base
-  const r = await fetch(`https://api.github.com/repos/${dueno}/${nombreRepo}/contents/historias`, { signal: AbortSignal.timeout(2500) });
-  if (r.ok) for (const f of await r.json()) { const id = f.name.replace(/\.json$/, ''); if (/^[a-z0-9-]+$/.test(id) && !lista.some(x => x.id === id)) lista.push({ id, titulo: id }); }
-} catch {}
 $('historia').innerHTML = lista.map(x => `<option value="${x.id}">${x.titulo}</option>`).join('');
 $('historia').onchange = e => abrir(e.target.value);
 const ult = guarda.leer('ultima'); boton(); abrir(lista.some(x => x.id === ult) ? ult : 'caleuche');
 addEventListener('resize', () => plan && aguja());
+pintarVideos(); seguir();
 </script>
 </body>
 </html>

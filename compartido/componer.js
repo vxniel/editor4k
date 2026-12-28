@@ -41,11 +41,11 @@ export function componer(h, { voces = [], audio = null, base = '', vista = false
         ? `<video id="medio${i}" class="medio clip" src="${src}" data-start="${p.inicio}" data-duration="${dur}" muted playsinline></video>`
         : `<img class="medio" src="${src}" alt="">`;
     } else {
-      const [lejos, medio, frente] = (FONDOS[e.fondo] || FONDOS.mar).f(c), escala = e.escala || 1, y = e.y ?? (e.motivo === 'volcan' && e.fondo !== 'mar' ? 1680 : e.fondo === 'mar' ? 1440 : e.fondo === 'colina' ? 1440 : 1600);
+      const [lejos, medio, frente] = (FONDOS[e.fondo] || FONDOS.mar).f(c), escala = Number(e.escala) || 1, y = Number(e.y) || (e.motivo === 'volcan' && e.fondo !== 'mar' ? 1680 : e.fondo === 'mar' ? 1440 : e.fondo === 'colina' ? 1440 : 1600);
       const cy = c.astro !== 'luna' ? 980 : i === n - 1 && h.final ? 960 : 580;
       const astro = c.astro && !['sala', 'bodega'].includes(e.fondo) ? `<circle cx="790" cy="${cy}" r="300" fill="url(#halo-${c.id})"/><circle cx="790" cy="${cy}" r="${c.astro === 'luna' ? 88 : 130}" fill="${c.astro === 'luna' ? '#f3f0e2' : c.luz}"/>` : '';
       const svg = (cls, x) => `<svg class="capa ${cls}" viewBox="0 0 1080 1920" overflow="visible" aria-hidden="true">${halo(c)}${x}</svg>`;
-      cont = `<div class="cielo" style="background:linear-gradient(180deg,${c.a} 0%,${c.b} 46%,${c.c} 78%)"></div>${svg('c0', astro)}${svg('c1', lejos)}${svg('c2', medio)}${svg('c3', `<g transform="translate(${e.x ?? 540} ${y}) scale(${escala})">${(MOTIVOS[e.motivo] || MOTIVOS.ninguno).f(c)}</g>`)}${svg('c4', frente)}`;
+      cont = `<div class="cielo" style="background:linear-gradient(180deg,${c.a} 0%,${c.b} 46%,${c.c} 78%)"></div>${svg('c0', astro)}${svg('c1', lejos)}${svg('c2', medio)}${svg('c3', `<g transform="translate(${Number(e.x) || 540} ${y}) scale(${escala})">${(MOTIVOS[e.motivo] || MOTIVOS.ninguno).f(c)}</g>`)}${svg('c4', frente)}`;
     }
     return `<section id="esc${i}" class="escena clip" data-start="${p.inicio}" data-duration="${dur}" data-track-index="${i % 2}" style="z-index:${i + 1}">${cont}<div class="vineta"></div></section>`;
   }).join('\n');
@@ -88,7 +88,7 @@ ${audioHtml}
 </div>
 <script>
 (function(){
-const D=${JSON.stringify(datos)};
+const D=${JSON.stringify(datos).replace(/</g, '\\u003c')};
 const tl=gsap.timeline({paused:true,onUpdate:function(){clima(tl.time())}});
 const CAM={acercar:[1,1.14,0,0],alejar:[1.16,1.02,0,0],derecha:[1.1,1.1,46,-46],izquierda:[1.1,1.1,-46,46],subir:[1.1,1.1,0,0,-50,50],bajar:[1.1,1.1,0,0,60,-40]};
 D.esc.forEach(function(e,i){
