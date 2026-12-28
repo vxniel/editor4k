@@ -35,7 +35,8 @@
       "fondo": "mar",
       "motivo": "velero",
       "clima": "niebla",
-      "camara": "derecha"
+      "camara": "derecha",
+      "escala": 0.92
     },
     {
       "voz": "Era su hermano. No había envejecido ni un solo día.",
